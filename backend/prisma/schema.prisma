@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model RolSistema {
@@ -74,6 +73,7 @@ model Servicio {
   nombre      String
   descripcion String?
   precio      Decimal     @db.Decimal(10, 2)
+  imagen      String?
   activo      Boolean     @default(true)
   categoria   Categoria?  @relation(fields: [categoriaId], references: [id])
   solicitudes Solicitud[]
@@ -85,6 +85,7 @@ model Producto {
   sku           String?                @unique
   nombre        String
   descripcion   String?
+  imagen        String?
   precioVenta   Decimal                @db.Decimal(10, 2)
   costo         Decimal?               @db.Decimal(10, 2)
   stock         Int                    @default(0)
@@ -149,6 +150,8 @@ model Diagnostico {
   descripcionProblema String
   pruebasRealizadas   String?
   recomendacion       String?
+  costoManoObra       Decimal?      @db.Decimal(10, 2)
+  costoRepuestos      Decimal?      @db.Decimal(10, 2)
   creadoEn            DateTime     @default(now())
   orden               OrdenTrabajo @relation(fields: [ordenId], references: [id])
   tecnico             Usuario      @relation(fields: [tecnicoId], references: [id])

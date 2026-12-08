@@ -10,11 +10,12 @@
     "db:migrate": "prisma migrate dev --schema backend/prisma/schema.prisma",
     "db:studio": "prisma studio --schema backend/prisma/schema.prisma",
     "admin:create": "node backend/scripts/create-admin.js",
-    "db:deploy": "prisma migrate deploy --schema backend/prisma/schema.prisma",
-    "postinstall": "prisma generate --schema backend/prisma/schema.prisma"
+    "catalog:import": "node backend/scripts/import-public-catalog.js",
+    "db:deploy": "prisma migrate deploy --schema backend/prisma/schema.prisma"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "@supabase/supabase-js": "^2.120.0",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^16.4.7",
@@ -23,15 +24,23 @@
     "express-session": "^1.18.2",
     "helmet": "^8.1.0",
     "pg": "^8.23.1",
-    "prisma": "^6.19.0",
+    "prisma": "^6.19.3",
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "nodemon": "^3.1.10",
     "supertest": "^7.1.4",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
-  "engines": {
-    "node": ">=20"
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "bcrypt@6.0.0": true
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.0",
+    "effect": "3.22.1",
+    "minimatch": "11.0.11"
   }
 }

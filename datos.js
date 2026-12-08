@@ -94,7 +94,7 @@ const productos = [
     categoria: "servicios",
     stock: 30,
     disponible: true,
-    imagen: "img/eliminacion-de-virus.jpg",
+    imagen: "img/eliminacion-de-virus.svg",
   },
   {
     nombre: "Recuperación de datos",
@@ -102,7 +102,7 @@ const productos = [
     categoria: "servicios",
     stock: 10,
     disponible: true,
-    imagen: "img/recuperacion-de-datos.jpg",
+    imagen: "img/recuperacion-de-datos.svg",
   },
   {
     nombre: "Instalación de repuestos",
@@ -110,7 +110,7 @@ const productos = [
     categoria: "servicios",
     stock: 30,
     disponible: true,
-    imagen: "img/instalacion-de-repuestos.jpg",
+    imagen: "img/instalacion-de-repuestos.svg",
   },
   {
     nombre: "Reparación de placa madre",
@@ -118,7 +118,7 @@ const productos = [
     categoria: "servicios",
     stock: 6,
     disponible: true,
-    imagen: "img/reparacion-de-placa-madre.jpg",
+    imagen: "img/reparacion-de-placa-madre.svg",
   },
   {
     nombre: "Teclado para laptop",
@@ -126,7 +126,7 @@ const productos = [
     categoria: "repuestos",
     stock: 12,
     disponible: true,
-    imagen: "img/teclado-para-laptop.jpg",
+    imagen: "img/teclado-para-laptop.svg",
   },
   {
     nombre: "Cargador para laptop",
@@ -134,7 +134,7 @@ const productos = [
     categoria: "repuestos",
     stock: 15,
     disponible: true,
-    imagen: "img/cargador-para-laptop.jpg",
+    imagen: "img/cargador-para-laptop.svg",
   },
   {
     nombre: "Batería para laptop",
@@ -142,7 +142,7 @@ const productos = [
     categoria: "repuestos",
     stock: 8,
     disponible: true,
-    imagen: "img/bateria-para-laptop.jpg",
+    imagen: "img/bateria-para-laptop.svg",
   },
   {
     nombre: "Pantalla LED para laptop",
@@ -150,7 +150,7 @@ const productos = [
     categoria: "repuestos",
     stock: 4,
     disponible: true,
-    imagen: "img/pantalla-led-para-laptop.jpg",
+    imagen: "img/pantalla-led-para-laptop.svg",
   },
   {
     nombre: "Teclado USB",
@@ -158,7 +158,7 @@ const productos = [
     categoria: "accesorios",
     stock: 25,
     disponible: true,
-    imagen: "img/teclado-usb.jpg",
+    imagen: "img/teclado-usb.svg",
   },
   {
     nombre: "Pendrive 32 GB",
@@ -166,7 +166,7 @@ const productos = [
     categoria: "accesorios",
     stock: 40,
     disponible: true,
-    imagen: "img/pendrive-32-gb.jpg",
+    imagen: "img/pendrive-32-gb.svg",
   },
   {
     nombre: "Cable de red 3 m",
@@ -174,7 +174,7 @@ const productos = [
     categoria: "accesorios",
     stock: 60,
     disponible: true,
-    imagen: "img/cable-de-red-3-m.jpg",
+    imagen: "img/cable-de-red-3-m.svg",
   },
 ];
 

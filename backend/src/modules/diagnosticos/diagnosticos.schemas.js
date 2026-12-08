@@ -14,7 +14,13 @@ export const crearDiagnosticoSchema = z.object({
     recomendacion: z.string()
         .trim()
         .max(3000)
-        .optional()
+        .optional(),
+
+    costoManoObra: z.coerce.number().finite().min(0).max(999999.99),
+    costoRepuestos: z.coerce.number().finite().min(0).max(999999.99)
+}).refine((data) => data.costoManoObra + data.costoRepuestos > 0, {
+    message: "Indica un costo sugerido mayor a cero entre mano de obra y repuestos",
+    path: ["costoManoObra"]
 });
 
 export const ordenIdSchema = z.string().cuid();

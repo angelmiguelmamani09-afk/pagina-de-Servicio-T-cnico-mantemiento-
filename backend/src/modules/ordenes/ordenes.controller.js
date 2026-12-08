@@ -386,7 +386,7 @@ export async function cambiarEstadoOrden(req, res, next) {
 
     const transiciones = {
       RECIBIDO: ["EN_DIAGNOSTICO", "CANCELADO"],
-      EN_DIAGNOSTICO: ["PRESUPUESTO_PENDIENTE", "EN_REPARACION", "CANCELADO"],
+      EN_DIAGNOSTICO: ["CANCELADO"],
       PRESUPUESTO_PENDIENTE: ["PRESUPUESTO_APROBADO", "CANCELADO"],
       PRESUPUESTO_APROBADO: ["EN_REPARACION", "CANCELADO"],
       EN_REPARACION: ["EN_PRUEBAS", "CANCELADO"],
@@ -412,6 +412,10 @@ export async function cambiarEstadoOrden(req, res, next) {
         return { error: "TRANSICION_NO_PERMITIDA" };
       }
 
+      if (esTecnico && estado === "ENTREGADO") {
+        return { error: "ENTREGA_NO_PERMITIDA" };
+      }
+
       if (esTecnico && estado === "CANCELADO") {
         return { error: "CANCELACION_NO_PERMITIDA" };
       }
@@ -422,6 +426,10 @@ export async function cambiarEstadoOrden(req, res, next) {
       }
 
       if (estado === "ENTREGADO") {
+        if (!observacion?.trim() || !observacion.includes("Recibido por:")) {
+          return { error: "DATOS_ENTREGA_REQUERIDOS" };
+        }
+
         const finanzas = await tx.ordenTrabajo.findUnique({
           where: { id: orden.id },
           include: { presupuesto: true, pagos: true }
@@ -461,6 +469,8 @@ export async function cambiarEstadoOrden(req, res, next) {
       SIN_ASIGNACION: [403, "No tienes asignada esta orden de trabajo"],
       TRANSICION_NO_PERMITIDA: [409, "No se permite ese cambio desde el estado actual"],
       CANCELACION_NO_PERMITIDA: [403, "Solo el administrador puede cancelar una orden"],
+      ENTREGA_NO_PERMITIDA: [403, "Solo el administrador puede registrar la entrega al cliente"],
+      DATOS_ENTREGA_REQUERIDOS: [400, "Indica quién recibió el equipo antes de confirmar la entrega"],
       PRESUPUESTO_NO_APROBADO: [409, "No se puede entregar: el presupuesto no está aprobado"],
       SALDO_PENDIENTE: [409, "No se puede entregar: la orden todavía tiene saldo pendiente"]
     };
@@ -635,6 +645,59 @@ export async function obtenerMiOrden(req, res, next) {
       success: true,
       data: { orden }
     });
+  } catch (error) {
+    next(error);
+  }
+}
+// ADMINISTRADOR: eliminar una orden de prueba sin movimientos financieros ni entrega.
+export async function eliminarOrden(req, res, next) {
+  try {
+    const validacion = ordenIdSchema.safeParse(req.params.id);
+    if (!validacion.success) {
+      return res.status(400).json({ success: false, message: "Identificador de orden no válido" });
+    }
+
+    const resultado = await prisma.$transaction(async (tx) => {
+      const orden = await tx.ordenTrabajo.findUnique({
+        where: { id: validacion.data },
+        include: {
+          _count: { select: { pagos: true, repuestos: true, diagnosticos: true, historial: true } },
+          garantia: { select: { id: true } },
+          presupuesto: { select: { id: true } },
+          solicitud: { select: { id: true } }
+        }
+      });
+
+      if (!orden) return { error: "NO_EXISTE" };
+      if (orden.estado === "ENTREGADO" || orden.fechaEntrega) return { error: "YA_ENTREGADA" };
+      if (orden._count.pagos > 0) return { error: "TIENE_PAGOS" };
+      if (orden.garantia) return { error: "TIENE_GARANTIA" };
+      if (orden._count.repuestos > 0) return { error: "TIENE_REPUESTOS" };
+      if (orden.solicitud) return { error: "VIENE_DE_SOLICITUD" };
+
+      // El diagnóstico, historial y presupuesto sin pagos pertenecen a la orden y se eliminan
+      // únicamente después de verificar que no existan registros financieros ni entrega.
+      await tx.diagnostico.deleteMany({ where: { ordenId: orden.id } });
+      await tx.historialEstado.deleteMany({ where: { ordenId: orden.id } });
+      await tx.presupuesto.deleteMany({ where: { ordenId: orden.id } });
+      await tx.ordenTrabajo.delete({ where: { id: orden.id } });
+      return { codigo: orden.codigo };
+    });
+
+    const mensajes = {
+      NO_EXISTE: [404, "La orden no existe"],
+      YA_ENTREGADA: [409, "No se puede eliminar una orden que ya fue entregada"],
+      TIENE_PAGOS: [409, "No se puede eliminar: la orden tiene pagos registrados"],
+      TIENE_GARANTIA: [409, "No se puede eliminar: la orden tiene una garantía emitida"],
+      TIENE_REPUESTOS: [409, "No se puede eliminar: la orden tiene repuestos utilizados"],
+      VIENE_DE_SOLICITUD: [409, "No se puede eliminar: la orden está vinculada a una solicitud de cliente"]
+    };
+    if (resultado.error) {
+      const [status, message] = mensajes[resultado.error];
+      return res.status(status).json({ success: false, message });
+    }
+
+    return res.json({ success: true, message: `Orden ${resultado.codigo} eliminada correctamente`, data: resultado });
   } catch (error) {
     next(error);
   }

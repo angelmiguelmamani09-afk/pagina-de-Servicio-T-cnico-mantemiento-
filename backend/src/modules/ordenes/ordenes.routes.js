@@ -10,6 +10,7 @@ import {
   asignarTecnico,
   cambiarEstadoOrden,
   obtenerOrden,
+  eliminarOrden,
   listarMisOrdenes,
   obtenerMiOrden
 } from "./ordenes.controller.js";
@@ -41,5 +42,6 @@ router.patch(
   cambiarEstadoOrden
 );
 router.get("/:id", requireRoles("ADMINISTRADOR"), obtenerOrden);
+router.delete("/:id", requireRoles("ADMINISTRADOR"), eliminarOrden);
 
 export default router;

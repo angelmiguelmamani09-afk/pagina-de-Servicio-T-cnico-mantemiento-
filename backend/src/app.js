@@ -4,6 +4,7 @@ import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prisma } from "./config/database.js";
+import { env } from "./config/env.js";
 import { sessionMiddleware } from "./config/session.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
@@ -18,11 +19,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(here, "../../public");
 
 export const app = express();
+if (env.nodeEnv === "production") {
+  app.set("trust proxy", 1);
+}
 
 app.disable("x-powered-by");
-
-// Necesario detrás del proxy de Render/Railway para que la cookie de sesión "secure" funcione.
-app.set("trust proxy", 1);
 
 app.use(helmet({
   contentSecurityPolicy: false

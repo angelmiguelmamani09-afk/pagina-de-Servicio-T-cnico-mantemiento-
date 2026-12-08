@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>TecnoFix Integral | Portal técnico</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#172235;--muted:#718096;--line:#e5eaf1;--primary:#2563eb;--primary-dark:#1d4ed8;--nav:#101827;--green:#0f9f6e;--amber:#d97706;--red:#dc2626;--shadow:0 12px 35px rgba(20,35,60,.08);--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#dbeafe,transparent 35%),radial-gradient(circle at 90% 90%,#d1fae5,transparent 32%),#f4f7fb}
+.login-card{width:min(440px,100%);background:#fff;padding:34px;border:1px solid #e7edf5;border-radius:24px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;letter-spacing:-.5px}.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#0f9f6e);display:grid;place-items:center;color:#fff;font-size:22px}
+.muted{color:var(--muted)}.login-card h1{font-size:27px;letter-spacing:-.8px;margin:28px 0 5px}.field{display:grid;gap:6px;margin:15px 0}.field label{font-size:13px;font-weight:700;color:#42516a}.field input,.field select,.field textarea{width:100%;border:1px solid #dbe2ec;border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field textarea{min-height:90px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#75a4ff;box-shadow:0 0 0 3px #dbeafe}
+.btn{border:0;border-radius:11px;padding:10px 15px;font-weight:700;background:#e9eff8;color:#24334a}.btn.primary{background:var(--primary);color:white}.btn.primary:hover{background:var(--primary-dark)}.btn.dark{background:#26354c;color:white}.btn.ghost{background:transparent;color:#53647d}.btn.danger{background:#fee2e2;color:#991b1b}.btn:disabled{opacity:.5;cursor:not-allowed}.full{width:100%}
+.layout{min-height:100vh;display:grid;grid-template-columns:255px 1fr}.sidebar{background:var(--nav);color:#dbe5f4;padding:24px 16px;display:flex;flex-direction:column;gap:24px}.sidebar .brand{padding:0 8px;color:#fff}.sidebar .brand-mark{background:linear-gradient(135deg,#2563eb,#0f9f6e)}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#8090a8;padding:0 12px;font-weight:800}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#aebbd0;text-align:left;padding:11px 13px;border-radius:11px;font-weight:650;display:flex;align-items:center;gap:11px}.nav button.active,.nav button:hover{background:#24334a;color:#fff}.nav .ico{width:20px;text-align:center}.side-bottom{margin-top:auto;border-top:1px solid #29364a;padding:16px 8px 0}.user-chip{display:flex;gap:10px;align-items:center}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#263f65;color:#fff;font-weight:800}.user-chip strong{display:block;color:#fff;font-size:13px}.user-chip small{color:#93a3ba}
+.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5}.topbar h2{font-size:17px;margin:0}.top-actions{display:flex;align-items:center;gap:10px}.content{padding:30px;max-width:1500px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}.welcome h1{font-size:28px;letter-spacing:-.9px;margin:0 0 4px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}.stat,.panel,.order-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 18px rgba(20,35,60,.035)}.stat{padding:19px}.stat small{color:var(--muted);font-weight:650}.stat strong{display:block;font-size:27px;margin-top:7px;letter-spacing:-.8px}.stat .stat-icon{float:right;width:36px;height:36px;border-radius:11px;background:#eff6ff;display:grid;place-items:center}
+.panel{padding:22px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel-head h3{margin:0;font-size:17px}.toolbar{display:flex;gap:10px;flex-wrap:wrap}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:white}
+.order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.order-card{padding:18px;box-shadow:none}.order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.order-code{font-size:12px;color:var(--muted);font-weight:750;letter-spacing:.5px}.order-card h3{margin:5px 0 2px;font-size:17px}.order-meta{display:grid;gap:5px;margin:14px 0;color:#596980;font-size:13px}.order-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:13px}
+.badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:800;background:#edf2f8;color:#53647d;white-space:nowrap}.badge.green{background:#dcfce7;color:#166534}.badge.blue{background:#dbeafe;color:#1d4ed8}.badge.amber{background:#fef3c7;color:#92400e}.badge.red{background:#fee2e2;color:#991b1b}
+.empty{padding:38px 15px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:5px}
+.detail-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:18px}.detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.detail-item small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:800;letter-spacing:.5px}.detail-item strong{display:block;margin-top:3px;font-size:14px;overflow-wrap:anywhere}
+.timeline{display:grid;gap:12px}.timeline-item{border-left:2px solid #dbeafe;padding:0 0 10px 13px}.timeline-item small{color:var(--muted)}
+.notice{padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.notice.unread{background:#eff6ff;border-color:#bfdbfe}.notice p{margin:5px 0;color:#53647d;font-size:13px}.notice small{color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:20;max-width:min(420px,calc(100vw - 44px));padding:13px 17px;background:#172235;color:white;border-radius:12px;box-shadow:var(--shadow)}.toast.error{background:#991b1b}.toast.success{background:#065f46}
+.mobile-menu{display:none}.section{display:none}.section.active{display:block}
+@media(max-width:1000px){.layout{grid-template-columns:215px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.order-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.layout{display:block}.sidebar{position:fixed;z-index:10;inset:0 auto 0 0;width:260px;transform:translateX(-105%);transition:.2s}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-flex}.topbar{padding:0 16px;height:66px}.content{padding:20px 15px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:24px}.stats{gap:10px}.stat{padding:14px}.stat strong{font-size:23px}.detail-grid{grid-template-columns:1fr}.detail-list{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.detail-list{grid-template-columns:1fr}.login-card{padding:24px}}
+
+/* Rediseño de flujo: técnico */
+.tech-next-step{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 26px;margin:0 0 20px;border-radius:18px;background:linear-gradient(115deg,#142544,#24528d);color:#fff}.tech-next-step h2{margin:5px 0;font-size:21px;letter-spacing:-.4px}.tech-next-step p{margin:0;color:#c9d8ef;font-size:13px;max-width:560px}.tech-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#a8c8ff}.tech-next-step .btn{background:#fff;color:#1e4fb7;white-space:nowrap;padding:13px 18px}.section .welcome h1{letter-spacing:-.8px}.order-card{transition:transform .16s,border-color .16s}.order-card:hover{transform:translateY(-2px);border-color:#a8c0f5}.order-actions .btn{min-height:40px}.detail-grid .panel{box-shadow:0 5px 20px rgba(20,35,60,.045)}#workflowMessage{font-weight:650;line-height:1.55}
+@media(max-width:720px){.tech-next-step{align-items:flex-start;flex-direction:column;padding:21px}.tech-next-step .btn{width:100%}}
+
+</style>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <div class="brand"><span class="brand-mark">T</span><span>TecnoFix <span style="color:#2563eb">Integral</span></span></div>
+    <h1>Portal del técnico</h1>
+    <p class="muted">Ingresa con tu cuenta de técnico para consultar tus órdenes y registrar trabajos.</p>
+    <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required placeholder="tecnico@ejemplo.com"></div>
+    <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></div>
+    <button class="btn primary full" id="loginBtn" type="submit">Ingresar al portal</button>
+    <p class="muted" style="font-size:12px;margin:17px 0 0">Acceso exclusivo para usuarios con rol TECNICO.</p>
+    <p id="loginError" style="color:#b91c1c;font-size:13px"></p>
+  </form>
+</div>
+
+<div id="appView" class="layout hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">T</span><span>TecnoFix <span style="color:#7eb0ff">Integral</span></span></div>
+    <div><div class="nav-label">Área de trabajo</div><nav class="nav">
+      <button class="active" data-section="home"><span class="ico">⌂</span>Inicio</button>
+      <button data-section="orders"><span class="ico">▤</span>Mis órdenes</button>
+      <button data-section="notifications"><span class="ico">♧</span>Notificaciones <span id="unreadCount" class="badge blue hidden">0</span></button>
+    </nav></div>
+    <div class="side-bottom"><div class="user-chip"><span class="avatar" id="avatar">T</span><div><strong id="userName">Técnico</strong><small>Personal técnico</small></div></div><button class="btn ghost full" id="logoutBtn" style="color:#c7d2e2;margin-top:14px;text-align:left">↪ Cerrar sesión</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn">☰</button><h2 id="pageTitle">Inicio</h2></div><div class="top-actions"><span class="badge green">● Sistema conectado</span></div></header>
+    <div class="content">
+      <section id="section-home" class="section active">
+        <div class="welcome"><div><h1>Hola, <span id="welcomeName">técnico</span></h1><div class="muted">Este es el resumen de tus órdenes de trabajo.</div></div><button class="btn primary" onclick="loadOrders()">↻ Actualizar</button></div>
+        <div class="stats">
+          <div class="stat"><span class="stat-icon">▤</span><small>Mis órdenes</small><strong id="statTotal">0</strong></div>
+          <div class="stat"><span class="stat-icon">◷</span><small>En diagnóstico</small><strong id="statDiagnosis">0</strong></div>
+          <div class="stat"><span class="stat-icon">⚙</span><small>En reparación</small><strong id="statRepair">0</strong></div>
+          <div class="stat"><span class="stat-icon">✓</span><small>Finalizadas / entregadas</small><strong id="statDone">0</strong></div>
+        </div>
+        <section class="tech-next-step"><div><span class="tech-kicker">TU JORNADA</span><h2>Continúa con tus trabajos</h2><p>Abre una orden para ver el siguiente paso permitido. Solo verás equipos asignados a tu cuenta.</p></div><button class="btn primary" onclick="showSection('orders')">Ver mis trabajos <span aria-hidden="true">→</span></button></section>
+        <div class="panel"><div class="panel-head"><div><h3>Trabajos asignados</h3><small class="muted">Prioriza las órdenes que siguen en proceso.</small></div><button class="btn ghost" onclick="showSection('orders')">Ver todas →</button></div><div id="homeOrders" class="order-grid"></div></div>
+      </section>
+
+      <section id="section-orders" class="section">
+        <div class="welcome"><div><h1>Mis órdenes</h1><div class="muted">Solo aparecen las órdenes asignadas a tu usuario.</div></div></div>
+        <div class="panel"><div class="panel-head"><h3>Listado de trabajo</h3><div class="toolbar"><input id="orderSearch" placeholder="Buscar código o cliente…"><select id="statusFilter"><option value="">Todos los estados</option></select></div></div><div id="ordersList" class="order-grid"></div></div>
+      </section>
+
+      <section id="section-detail" class="section">
+        <div class="welcome"><div><h1 id="detailHeading">Detalle de orden</h1><div class="muted" id="detailSubheading">Información y acciones de trabajo.</div></div><button class="btn" onclick="showSection('orders')">← Volver a mis órdenes</button></div>
+        <div class="detail-grid">
+          <div>
+            <div class="panel"><div class="panel-head"><h3>Información del equipo y cliente</h3><span id="detailStatus" class="badge">Estado</span></div><div id="detailInfo" class="detail-list"></div></div>
+            <div class="panel"><div class="panel-head"><h3>Diagnósticos registrados</h3></div><div id="diagnosticsList"></div></div>
+            <div class="panel"><div class="panel-head"><h3>Historial de estados</h3></div><div id="historyList" class="timeline"></div></div>
+          </div>
+          <div>
+            <div id="workflowMessage" class="notice" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af">Sigue las acciones disponibles para esta orden.</div>
+            <div class="panel" id="diagnosticPanel"><div class="panel-head"><h3>1. Registrar diagnóstico</h3></div>
+              <form id="diagnosticForm">
+                <div class="field"><label>Descripción del problema *</label><textarea id="diagProblem" required minlength="10" maxlength="3000" placeholder="Describe la falla identificada…"></textarea></div>
+                <div class="field"><label>Pruebas realizadas</label><textarea id="diagTests" maxlength="3000" placeholder="Comprobaciones y resultados…"></textarea></div>
+                <div class="field"><label>Recomendación</label><textarea id="diagRecommendation" maxlength="3000" placeholder="Acciones recomendadas…"></textarea></div>
+                <div class="field"><label>Costo sugerido de mano de obra (Bs) *</label><input id="diagLaborCost" type="number" min="0" max="999999.99" step="0.01" value="0" required></div>
+                <div class="field"><label>Costo sugerido de repuestos (Bs) *</label><input id="diagPartsCost" type="number" min="0" max="999999.99" step="0.01" value="0" required></div>
+                <p class="muted" style="font-size:12px">El total sugerido se enviará al administrador. El administrador revisará y podrá ajustar el presupuesto definitivo antes de enviarlo al cliente.</p>
+                <button class="btn primary full" type="submit">Enviar diagnóstico y costo sugerido</button>
+              </form>
+            </div>
+            <div class="panel" id="statusPanel"><div class="panel-head"><h3>Actualizar avance</h3></div>
+              <form id="statusForm"><div class="field"><label>Nuevo estado</label><select id="newStatus" required></select></div><div class="field"><label>Observación (opcional)</label><textarea id="statusNote" maxlength="1000" placeholder="Detalle del avance…"></textarea></div><button class="btn primary full" type="submit">Actualizar orden</button></form>
+            </div>
+            <div class="panel" id="partPanel"><div class="panel-head"><h3>2. Registrar repuesto utilizado</h3></div>
+              <form id="partForm"><div class="field"><label>Producto</label><select id="partProduct" required><option value="">Cargando productos…</option></select></div><div class="field"><label>Cantidad</label><input id="partQuantity" type="number" min="1" step="1" value="1" required></div><button class="btn primary full" type="submit">Registrar consumo</button><p class="muted" style="font-size:11px">Disponible únicamente durante reparación o pruebas. El stock se descuenta automáticamente.</p></form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-notifications" class="section">
+        <div class="welcome"><div><h1>Notificaciones</h1><div class="muted">Avisos asociados a tu cuenta.</div></div><button class="btn" onclick="loadNotifications()">↻ Actualizar</button></div>
+        <div class="panel"><div id="notificationsList"></div></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script>
+const $ = id => document.getElementById(id);
+let currentUser=null, orders=[], currentOrder=null, products=[];
+const STATUS_LABELS={RECIBIDO:'Recibido',EN_DIAGNOSTICO:'En diagnóstico',PRESUPUESTO_PENDIENTE:'Presupuesto pendiente',PRESUPUESTO_APROBADO:'Presupuesto aprobado',EN_REPARACION:'En reparación',EN_PRUEBAS:'En pruebas',FINALIZADO:'Finalizado',LISTO_PARA_ENTREGA:'Listo para entrega',ENTREGADO:'Entregado',CANCELADO:'Cancelado'};
+const TRANSITIONS={RECIBIDO:['EN_DIAGNOSTICO'],EN_DIAGNOSTICO:[],PRESUPUESTO_PENDIENTE:[],PRESUPUESTO_APROBADO:['EN_REPARACION'],EN_REPARACION:['EN_PRUEBAS'],EN_PRUEBAS:['EN_REPARACION','FINALIZADO'],FINALIZADO:['LISTO_PARA_ENTREGA','EN_REPARACION'],LISTO_PARA_ENTREGA:['EN_REPARACION'],ENTREGADO:[],CANCELADO:[]};
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){return 'Bs '+Number(v||0).toFixed(2)}
+function dateFmt(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('es-BO',{dateStyle:'medium',timeStyle:'short'});}
+function statusBadge(s){let c=['FINALIZADO','LISTO_PARA_ENTREGA','ENTREGADO'].includes(s)?'green':['EN_REPARACION','EN_PRUEBAS','PRESUPUESTO_APROBADO'].includes(s)?'blue':['PRESUPUESTO_PENDIENTE'].includes(s)?'amber':['CANCELADO'].includes(s)?'red':'';return `<span class="badge ${c}">${escapeHtml(STATUS_LABELS[s]||s||'Sin estado')}</span>`}
+function toast(msg,type='success'){const el=$('toast');el.textContent=msg;el.className='toast '+type;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),3800)}
+async function request(url,options={}){const res=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})},...options});let json={};try{json=await res.json()}catch{}if(!res.ok||json.success===false)throw new Error(json.message||json.error||`Error ${res.status}`);return json.data??json}
+async function getMe(){const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(!r.ok)return null;const j=await r.json();return j.user||j.data?.user||null}
+function showLogin(message=''){$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('loginError').textContent=message}
+function showApp(user){currentUser=user;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');const name=user.nombre||user.nombres||user.email||'Técnico';$('userName').textContent=name;$('welcomeName').textContent=name.split(' ')[0];$('avatar').textContent=name.charAt(0).toUpperCase();loadOrders();loadNotifications();loadProducts();}
+async function start(){try{const user=await getMe();if(!user)return showLogin();if(user.rol==='ADMINISTRADOR'){location.href='/panel.html';return}if(user.rol!=='TECNICO')return showLogin('Esta cuenta no tiene permisos de técnico.');showApp(user)}catch(e){showLogin('No se pudo verificar la sesión. Vuelve a ingresar.')}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Verificando…';$('loginError').textContent='';try{await request('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});const user=await getMe();if(!user)throw new Error('No se pudo recuperar la sesión.');if(user.rol==='ADMINISTRADOR'){location.href='/panel.html';return}if(user.rol!=='TECNICO')throw new Error('Esta cuenta no tiene permisos de técnico.');showApp(user)}catch(err){$('loginError').textContent=err.message}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Ingresar al portal'}});
+$('logoutBtn').addEventListener('click',async()=>{try{await request('/api/auth/logout',{method:'POST'})}catch{}currentUser=null;showLogin('Sesión cerrada correctamente.');});
+function showSection(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$('section-'+name).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.section===name));$('pageTitle').textContent=({home:'Inicio',orders:'Mis órdenes',detail:'Detalle de orden',notifications:'Notificaciones'})[name]||name;$('sidebar').classList.remove('open');}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showSection(b.dataset.section)));
+$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+function orderClient(o){const c=o.cliente||{};return [c.nombres,c.apellidos].filter(Boolean).join(' ')||'Cliente';}
+function orderEquipment(o){const e=o.equipo||{};return [e.tipo,e.marca,e.modelo].filter(Boolean).join(' ')||'Equipo no especificado';}
+function orderCard(o){return `<article class="order-card"><div class="order-top"><div><div class="order-code">${escapeHtml(o.codigo||o.id)}</div><h3>${escapeHtml(orderEquipment(o))}</h3><div class="muted" style="font-size:13px">${escapeHtml(orderClient(o))}</div></div>${statusBadge(o.estado)}</div><div class="order-meta"><span>▦ Recepción: ${escapeHtml(dateFmt(o.fechaRecepcion))}</span><span>⌁ ${escapeHtml(o.descripcion||o.fallaReportada||'Revisar detalle de la orden')}</span></div><div class="order-actions"><small class="muted">Orden asignada a ti</small><button class="btn primary" onclick="openOrder('${escapeHtml(o.id)}')">Abrir orden →</button></div></article>`}
+function renderOrders(){const q=($('orderSearch')?.value||'').toLowerCase(),f=$('statusFilter')?.value||'';const filtered=orders.filter(o=>(!f||o.estado===f)&&(`${o.codigo||''} ${orderClient(o)} ${orderEquipment(o)}`).toLowerCase().includes(q));$('ordersList').innerHTML=filtered.length?filtered.map(orderCard).join(''):'<div class="empty" style="grid-column:1/-1"><strong>No hay órdenes para mostrar</strong>Cuando tengas órdenes asignadas aparecerán aquí.</div>';$('homeOrders').innerHTML=orders.length?orders.slice(0,4).map(orderCard).join(''):'<div class="empty" style="grid-column:1/-1"><strong>Aún no tienes órdenes asignadas</strong>Las órdenes asignadas por administración aparecerán aquí.</div>';const count=s=>orders.filter(o=>o.estado===s).length;$('statTotal').textContent=orders.length;$('statDiagnosis').textContent=count('EN_DIAGNOSTICO');$('statRepair').textContent=count('EN_REPARACION');$('statDone').textContent=orders.filter(o=>['FINALIZADO','LISTO_PARA_ENTREGA','ENTREGADO'].includes(o.estado)).length;const values=[...new Set(orders.map(o=>o.estado).filter(Boolean))];$('statusFilter').innerHTML='<option value="">Todos los estados</option>'+values.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(STATUS_LABELS[s]||s)}</option>`).join('');}
+$('orderSearch').addEventListener('input',renderOrders);$('statusFilter').addEventListener('change',renderOrders);
+async function loadOrders(){try{const d=await request('/api/ordenes/mis-ordenes');orders=d.ordenes||[];renderOrders()}catch(e){toast('No se pudieron cargar las órdenes: '+e.message,'error')}}
+async function loadProducts(){try{const d=await request('/api/gestion/productos');products=(d.productos||[]).filter(p=>p.activo!==false);renderProducts()}catch(e){$('partProduct').innerHTML='<option value="">No se pudo cargar el catálogo</option>';}}
+function renderProducts(){const available=products.filter(p=>Number(p.stock)>0);$('partProduct').innerHTML='<option value="">Selecciona un producto…</option>'+available.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)} · Stock: ${Number(p.stock)} · ${money(p.precioVenta)}</option>`).join('');if(!available.length)$('partProduct').innerHTML='<option value="">No hay productos con stock disponible</option>'}
+async function openOrder(id){try{const d=await request('/api/ordenes/mis-ordenes/'+encodeURIComponent(id));currentOrder=d.orden||d;renderDetail();showSection('detail')}catch(e){toast('No se pudo abrir la orden: '+e.message,'error')}}
+function renderDetail(){const o=currentOrder;if(!o)return;$('detailHeading').textContent=o.codigo||'Detalle de orden';$('detailSubheading').textContent=orderEquipment(o)+' · '+orderClient(o);$('detailStatus').outerHTML=`<span id="detailStatus" class="badge">${escapeHtml(STATUS_LABELS[o.estado]||o.estado)}</span>`;$('detailInfo').innerHTML=[['Código',o.codigo],['Estado',STATUS_LABELS[o.estado]||o.estado],['Cliente',orderClient(o)],['Teléfono',o.cliente?.telefono],['Equipo',orderEquipment(o)],['Número de serie',o.equipo?.numeroSerie],['Fecha de recepción',dateFmt(o.fechaRecepcion)],['Fecha prometida',dateFmt(o.fechaEntregaEstimada||o.fechaPrometida)],['Problema reportado',o.descripcion||o.fallaReportada||o.solicitud?.descripcion]].map(([k,v])=>`<div class="detail-item"><small>${escapeHtml(k)}</small><strong>${escapeHtml(v||'—')}</strong></div>`).join('');
+const diags=o.diagnosticos||[];$('diagnosticsList').innerHTML=diags.length?diags.map(d=>`<div class="notice"><strong>${escapeHtml(d.descripcionProblema||'Diagnóstico')}</strong><p>${escapeHtml(d.pruebasRealizadas||'Sin pruebas registradas')}</p>${d.recomendacion?`<p><b>Recomendación:</b> ${escapeHtml(d.recomendacion)}</p>`:''}${d.costoManoObra!=null||d.costoRepuestos!=null?`<p><b>Costo sugerido:</b> Mano de obra ${money(d.costoManoObra)} + repuestos ${money(d.costoRepuestos)}</p>`:''}<small>${escapeHtml(dateFmt(d.creadoEn))}</small></div>`).join(''):'<div class="empty">Todavía no hay diagnósticos registrados.</div>';
+const hist=o.historial||o.historialEstados||[];$('historyList').innerHTML=hist.length?hist.map(h=>`<div class="timeline-item"><strong>${escapeHtml(STATUS_LABELS[h.estadoNuevo]||h.estadoNuevo||'Actualización')}</strong><br><small>${escapeHtml(dateFmt(h.creadoEn))}</small>${h.observacion?`<div>${escapeHtml(h.observacion)}</div>`:''}</div>`).join(''):'<div class="muted">Sin historial disponible.</div>';
+const transitions=TRANSITIONS[o.estado]||[];
+$('newStatus').innerHTML=transitions.length?transitions.map(s=>`<option value="${s}">${escapeHtml(STATUS_LABELS[s])}</option>`).join(''):'<option value="">No hay cambios permitidos desde este estado</option>';
+$('newStatus').disabled=!transitions.length;$('statusForm').querySelector('button').disabled=!transitions.length;
+const canDiag=o.estado==='EN_DIAGNOSTICO';
+const canPart=['EN_REPARACION','EN_PRUEBAS'].includes(o.estado);
+$('diagnosticPanel').classList.toggle('hidden',!canDiag);
+$('partPanel').classList.toggle('hidden',!canPart);
+$('statusPanel').classList.toggle('hidden',!transitions.length);
+const guidance={
+  RECIBIDO:'Esta orden fue recibida. Cambia su estado a “En diagnóstico” para comenzar.',
+  EN_DIAGNOSTICO:'Paso 1: registra la falla, las pruebas, la solución recomendada y el costo sugerido de mano de obra y repuestos. Después el administrador revisará el presupuesto.',
+  PRESUPUESTO_PENDIENTE:'El presupuesto está pendiente de aprobación. El administrador debe registrar la decisión del cliente.',
+  PRESUPUESTO_APROBADO:'El presupuesto fue aprobado. Cambia el estado a “En reparación” para continuar.',
+  EN_REPARACION:'Registra los repuestos utilizados y, cuando termines, cambia el estado a “En pruebas”.',
+  EN_PRUEBAS:'Realiza las comprobaciones. Si todo funciona, marca la orden como “Finalizado”. Si no, vuelve a reparación.',
+  FINALIZADO:'El trabajo técnico terminó. Marca “Listo para entrega” para avisar al administrador.',
+  LISTO_PARA_ENTREGA:'La orden está lista. El administrador verificará el pago y registrará la entrega al cliente.',
+  ENTREGADO:'Esta orden ya fue entregada. No requiere más acciones técnicas.',
+  CANCELADO:'Esta orden fue cancelada. No hay acciones disponibles.'
+};
+$('workflowMessage').textContent=guidance[o.estado]||'Sigue las acciones disponibles para esta orden.';
+if(!canDiag)$('diagProblem').placeholder='El diagnóstico solo se registra durante la etapa de diagnóstico.';
+if(!canPart)$('partProduct').innerHTML='<option value="">Disponible durante reparación o pruebas</option>';else renderProducts();}
+$('diagnosticForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentOrder)return;const body={descripcionProblema:$('diagProblem').value.trim(),pruebasRealizadas:$('diagTests').value.trim(),recomendacion:$('diagRecommendation').value.trim(),costoManoObra:Number($('diagLaborCost').value),costoRepuestos:Number($('diagPartsCost').value)};try{await request(`/api/ordenes/${encodeURIComponent(currentOrder.id)}/diagnosticos`,{method:'POST',body:JSON.stringify(body)});toast('Diagnóstico guardado correctamente');$('diagnosticForm').reset();await openOrder(currentOrder.id);await loadOrders()}catch(err){toast(err.message,'error')}});
+$('statusForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentOrder)return;const estado=$('newStatus').value;if(!estado)return;try{await request(`/api/ordenes/${encodeURIComponent(currentOrder.id)}/estado`,{method:'PATCH',body:JSON.stringify({estado,observacion:$('statusNote').value.trim()})});toast('Estado de la orden actualizado');$('statusNote').value='';await openOrder(currentOrder.id);await loadOrders()}catch(err){toast(err.message,'error')}});
+$('partForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentOrder)return;const productoId=$('partProduct').value,cantidad=Number($('partQuantity').value);if(!productoId||!Number.isInteger(cantidad)||cantidad<1)return toast('Selecciona un producto y una cantidad válida.','error');try{const d=await request(`/api/gestion/ordenes/${encodeURIComponent(currentOrder.id)}/repuestos`,{method:'POST',body:JSON.stringify({productoId,cantidad})});toast(`Repuesto registrado. Stock restante: ${d.stockRestante??'actualizado'}`);await loadProducts();await openOrder(currentOrder.id)}catch(err){toast(err.message,'error')}});
+async function loadNotifications(){try{const d=await request('/api/gestion/notificaciones');const rows=d.notificaciones||[];const unread=rows.filter(n=>!n.leida).length;$('unreadCount').textContent=unread;$('unreadCount').classList.toggle('hidden',!unread);$('notificationsList').innerHTML=rows.length?rows.map(n=>`<article class="notice ${n.leida?'':'unread'}"><div style="display:flex;justify-content:space-between;gap:10px"><strong>${escapeHtml(n.titulo)}</strong>${n.leida?'<span class="badge">Leída</span>':'<span class="badge blue">Nueva</span>'}</div><p>${escapeHtml(n.mensaje)}</p><div style="display:flex;justify-content:space-between;align-items:center"><small>${escapeHtml(dateFmt(n.creadoEn))}</small>${n.leida?'':`<button class="btn" onclick="markRead('${escapeHtml(n.id)}')">Marcar como leída</button>`}</div></article>`).join(''):'<div class="empty"><strong>No tienes notificaciones</strong>Los avisos del sistema aparecerán aquí.</div>'}catch(e){$('notificationsList').innerHTML='<div class="empty">No se pudieron cargar las notificaciones.</div>'}}
+async function markRead(id){try{await request('/api/gestion/notificaciones/'+encodeURIComponent(id)+'/leida',{method:'PATCH'});await loadNotifications()}catch(e){toast(e.message,'error')}}
+start();
+</script>
+</body>
+</html>

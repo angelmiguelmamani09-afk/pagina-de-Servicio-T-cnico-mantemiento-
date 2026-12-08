@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, raw } from 'express';
 import rateLimit from 'express-rate-limit';
 import { requireAuth } from '../../middlewares/auth.middleware.js';
 import { requireRoles } from '../../middlewares/roles.middleware.js';
@@ -15,7 +15,7 @@ r.post('/ordenes/:ordenId/presupuesto/decision',requireRoles('CLIENTE','ADMINIST
 r.get('/ordenes/:ordenId/garantia',requireRoles('ADMINISTRADOR','CLIENTE'),c.getWarranty);
 r.post('/ordenes/:ordenId/repuestos',requireRoles('ADMINISTRADOR','TECNICO'),c.usePart);
 r.get('/usuarios',requireRoles('ADMINISTRADOR'),c.listUsers); r.post('/usuarios',requireRoles('ADMINISTRADOR'),c.createStaff); r.post('/usuarios/cuenta-cliente',requireRoles('ADMINISTRADOR'),c.linkCustomerAccount); r.patch('/usuarios/:id/activo',requireRoles('ADMINISTRADOR'),c.setUserActive);
-r.post('/categorias',requireRoles('ADMINISTRADOR'),c.createCategory); r.post('/servicios',requireRoles('ADMINISTRADOR'),c.createService); r.post('/productos',requireRoles('ADMINISTRADOR'),c.createProduct); r.get('/productos',requireRoles('ADMINISTRADOR','TECNICO'),c.listProducts); r.post('/inventario/movimientos',requireRoles('ADMINISTRADOR'),c.moveStock);
+r.post('/categorias',requireRoles('ADMINISTRADOR'),c.createCategory); r.post('/servicios',requireRoles('ADMINISTRADOR'),c.createService); r.patch('/servicios/:id',requireRoles('ADMINISTRADOR'),c.updateService); r.post('/productos',requireRoles('ADMINISTRADOR'),c.createProduct); r.patch('/productos/:id',requireRoles('ADMINISTRADOR'),c.updateProduct); r.post('/productos/:id/imagen',requireRoles('ADMINISTRADOR'),raw({type:['image/jpeg','image/png','image/webp'],limit:'5mb'}),c.uploadProductImage); r.get('/productos',requireRoles('ADMINISTRADOR','TECNICO'),c.listProducts); r.post('/inventario/movimientos',requireRoles('ADMINISTRADOR'),c.moveStock);
 r.post('/presupuestos',requireRoles('ADMINISTRADOR'),c.createBudget); r.post('/ordenes/:ordenId/garantia',requireRoles('ADMINISTRADOR'),c.createWarranty);
 r.post('/notificaciones',requireRoles('ADMINISTRADOR'),c.notifyUser); r.patch('/opiniones/:id/moderacion',requireRoles('ADMINISTRADOR'),c.moderateOpinions); r.get('/reportes/dashboard',requireRoles('ADMINISTRADOR'),c.reportDashboard);
 export default r;

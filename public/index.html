@@ -102,14 +102,6 @@
             <button type="button" class="boton" data-categoria="repuestos">Repuestos</button>
             <button type="button" class="boton" data-categoria="accesorios">Accesorios</button>
           </div>
-          <!-- Orden del catálogo: lo guarda preferencias.js y lo aplica eventos.js -->
-          <p class="campo-orden">
-            <label for="orden">Ordenar por</label>
-            <select id="orden">
-              <option value="nombre">Nombre (A-Z)</option>
-              <option value="precio">Precio (menor a mayor)</option>
-            </select>
-          </p>
         </div>
 
         <!-- Mensaje y contador dinámico para eventos.js -->
@@ -118,6 +110,22 @@
         <!-- Contenedor dinámico donde render.js dibuja las tarjetas -->
         <div id="lista-productos"></div>
       </section>
+
+        <div class="prefs">
+          <h3 class="subtitulo">Preferencias de la página</h3>
+          <p class="intro">Se guardan en este navegador y siguen ahí cuando recargas.</p>
+          <div class="controles-preferencias">
+            <p class="campo-orden">
+              <label for="orden">Ordenar el catálogo por</label>
+              <select id="orden">
+                <option value="nombre">Nombre (A-Z)</option>
+                <option value="precio">Precio (menor a mayor)</option>
+              </select>
+            </p>
+            <button id="olvidar" class="boton boton-error" type="button">Olvidar preferencias</button>
+          </div>
+          <p id="estado-prefs" role="status" aria-live="polite"></p>
+        </div>
 
       <!-- ── TABLERO DEL CLIENTE: ARMA TU PEDIDO (Día 14: Drag & Drop y Canvas) ─ -->
       <section id="taller" class="configurador">
@@ -161,22 +169,8 @@
                   <th scope="col">Disponible</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>Mantenimiento preventivo</td>
-                  <td>Bs 100.00</td>
-                  <td>Todos los días</td>
-                </tr>
-                <tr>
-                  <td>Formateo e instalación</td>
-                  <td>Bs 70.00</td>
-                  <td>Todos los días</td>
-                </tr>
-                <tr>
-                  <td>Diagnóstico especializado</td>
-                  <td>Bs 50.00</td>
-                  <td>Lunes y jueves</td>
-                </tr>
+              <tbody id="tabla-servicios-publicos">
+                <tr><td colspan="3">Cargando servicios desde TecnoFix…</td></tr>
               </tbody>
             </table>
           </div>
@@ -351,14 +345,7 @@
           </div>
         </div>
 
-        <div class="prefs">
-          <h3 class="subtitulo">Preferencias de la página</h3>
-          <p class="intro">Se guardan en este navegador y siguen ahí cuando recargas.</p>
-          <div class="controles-preferencias">
-            <button id="olvidar" class="boton boton-error" type="button">Olvidar preferencias</button>
-          </div>
-          <p id="estado-prefs" role="status" aria-live="polite"></p>
-        </div>
+
       </section>
     </div>
   </main>
@@ -409,12 +396,12 @@
 
   <!-- Carga de librerías y scripts del proyecto -->
   <script src="jquery-3.7.1.min.js"></script>
-  <script src="datos.js?v=2" defer></script>
-  <script src="render.js?v=2" defer></script>
-  <script src="eventos.js?v=2" defer></script>
+  <script src="datos.js?v=3" defer></script>
+  <script src="render.js?v=3" defer></script>
+  <script src="eventos.js?v=3" defer></script>
   <script src="jquery-panel.js?v=2" defer></script>
   <script src="preferencias.js?v=2" defer></script>
-  <script src="tablero.js?v=4" defer></script>
+  <script src="tablero.js?v=5" defer></script>
 
 </body>
 

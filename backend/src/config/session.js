@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pg from "pg";
@@ -5,39 +7,51 @@ import { env } from "./env.js";
 
 const { Pool } = pg;
 
-// Limpia parámetros que son solo de Prisma (pgbouncer, connection_limit, schema)
-// para que el driver "pg" no los reciba.
-function poolConnectionString(raw) {
-  const url = new URL(raw);
-  ["pgbouncer", "connection_limit", "schema"].forEach((k) => url.searchParams.delete(k));
-  return url.toString();
+// Load the Supabase root certificate.
+const caPath = fileURLToPath(
+  new URL("../../prisma/prod-ca-2021.crt", import.meta.url)
+);
+
+const ca = readFileSync(caPath, "utf8");
+
+// Remove Prisma-specific SSL parameters before using node-postgres.
+const sessionDatabaseUrl = new URL(env.databaseUrl);
+
+for (const parameter of [
+  "sslmode",
+  "sslcert",
+  "sslrootcert",
+  "sslkey",
+  "sslpassword",
+  "sslaccept",
+  "uselibpqcompat"
+]) {
+  sessionDatabaseUrl.searchParams.delete(parameter);
 }
 
-const isLocal = /@(localhost|127\.0\.0\.1)(:|\/)/.test(env.databaseUrl);
-
-// Conexión de PostgreSQL destinada al almacenamiento de sesiones.
-// Supabase exige SSL; en local (localhost) se desactiva.
+// Secure PostgreSQL connection for session storage.
 export const sessionPool = new Pool({
-  connectionString: poolConnectionString(env.databaseUrl),
-  ssl: isLocal ? false : { rejectUnauthorized: false },
-  max: 3
+  connectionString: sessionDatabaseUrl.toString(),
+  ssl: {
+    ca,
+    rejectUnauthorized: true
+  }
 });
 
 sessionPool.on("error", (error) => {
-  console.error("Error en el pool de sesiones:", error.message);
+  console.error("Session pool error:", error);
 });
 
-// Adaptador que guarda las sesiones en PostgreSQL.
+// PostgreSQL adapter for express-session.
 const PgSession = connectPgSimple(session);
 
-// La tabla "session" se crea con supabase-setup.sql (no automáticamente).
 const sessionStore = new PgSession({
   pool: sessionPool,
   tableName: "session",
-  createTableIfMissing: false
+  createTableIfMissing: true
 });
 
-// Configuración de sesiones de TecnoFix.
+// TecnoFix session configuration.
 export const sessionMiddleware = session({
   name: "tecnofix.sid",
   secret: env.sessionSecret,

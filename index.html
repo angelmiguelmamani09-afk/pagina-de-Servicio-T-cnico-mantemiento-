@@ -102,14 +102,6 @@
             <button type="button" class="boton" data-categoria="repuestos">Repuestos</button>
             <button type="button" class="boton" data-categoria="accesorios">Accesorios</button>
           </div>
-          <!-- Orden del catálogo: lo guarda preferencias.js y lo aplica eventos.js -->
-          <p class="campo-orden">
-            <label for="orden">Ordenar por</label>
-            <select id="orden">
-              <option value="nombre">Nombre (A-Z)</option>
-              <option value="precio">Precio (menor a mayor)</option>
-            </select>
-          </p>
         </div>
 
         <!-- Mensaje y contador dinámico para eventos.js -->
@@ -355,6 +347,13 @@
           <h3 class="subtitulo">Preferencias de la página</h3>
           <p class="intro">Se guardan en este navegador y siguen ahí cuando recargas.</p>
           <div class="controles-preferencias">
+            <p class="campo-orden">
+              <label for="orden">Ordenar el catálogo por</label>
+              <select id="orden">
+                <option value="nombre">Nombre (A-Z)</option>
+                <option value="precio">Precio (menor a mayor)</option>
+              </select>
+            </p>
             <button id="olvidar" class="boton boton-error" type="button">Olvidar preferencias</button>
           </div>
           <p id="estado-prefs" role="status" aria-live="polite"></p>

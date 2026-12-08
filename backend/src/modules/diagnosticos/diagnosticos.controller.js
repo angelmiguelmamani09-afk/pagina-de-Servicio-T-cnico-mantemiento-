@@ -36,7 +36,7 @@ async function verificarAccesoOrden(ordenId, usuario) {
     return { orden };
 }
 
-// Registrar diagnÃ³stico.
+// Registrar diagnóstico.
 export async function crearDiagnostico(req, res) {
     try {
         const idValidado = ordenIdSchema.safeParse(req.params.ordenId);
@@ -44,7 +44,7 @@ export async function crearDiagnostico(req, res) {
         if (!idValidado.success) {
             return res.status(400).json({
                 success: false,
-                message: "Identificador de orden invÃ¡lido"
+                message: "Identificador de orden inválido"
             });
         }
 
@@ -53,7 +53,7 @@ export async function crearDiagnostico(req, res) {
         if (!datos.success) {
             return res.status(400).json({
                 success: false,
-                message: "Datos del diagnÃ³stico invÃ¡lidos",
+                message: "Datos del diagnóstico inválidos",
                 errors: datos.error.issues
             });
         }
@@ -80,7 +80,7 @@ export async function crearDiagnostico(req, res) {
         if (acceso.orden.estado !== "EN_DIAGNOSTICO") {
             return res.status(409).json({
                 success: false,
-                message: "La orden debe estar en diagnÃ³stico para registrar este informe"
+                message: "La orden debe estar en diagnóstico para registrar este informe"
             });
         }
 
@@ -90,7 +90,9 @@ export async function crearDiagnostico(req, res) {
                 tecnicoId: req.user.rol?.nombre === "TECNICO" ? req.user.id : acceso.orden.tecnicoId,
                 descripcionProblema: datos.data.descripcionProblema,
                 pruebasRealizadas: datos.data.pruebasRealizadas || null,
-                recomendacion: datos.data.recomendacion || null
+                recomendacion: datos.data.recomendacion || null,
+                costoManoObra: datos.data.costoManoObra,
+                costoRepuestos: datos.data.costoRepuestos
             },
             include: {
                 tecnico: {
@@ -105,21 +107,21 @@ export async function crearDiagnostico(req, res) {
 
         return res.status(201).json({
             success: true,
-            message: "DiagnÃ³stico registrado correctamente",
+            message: "Diagnóstico registrado correctamente",
             data: { diagnostico }
         });
 
     } catch (error) {
-        console.error("Error al registrar diagnÃ³stico:", error);
+        console.error("Error al registrar diagnóstico:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Error interno al registrar el diagnÃ³stico"
+            message: "Error interno al registrar el diagnóstico"
         });
     }
 }
 
-// Consultar diagnÃ³sticos de una orden.
+// Consultar diagnósticos de una orden.
 export async function listarDiagnosticosPorOrden(req, res) {
     try {
         const idValidado = ordenIdSchema.safeParse(req.params.ordenId);
@@ -127,7 +129,7 @@ export async function listarDiagnosticosPorOrden(req, res) {
         if (!idValidado.success) {
             return res.status(400).json({
                 success: false,
-                message: "Identificador de orden invÃ¡lido"
+                message: "Identificador de orden inválido"
             });
         }
 
@@ -175,11 +177,11 @@ export async function listarDiagnosticosPorOrden(req, res) {
         });
 
     } catch (error) {
-        console.error("Error al consultar diagnÃ³sticos:", error);
+        console.error("Error al consultar diagnósticos:", error);
 
         return res.status(500).json({
             success: false,
-            message: "Error interno al consultar los diagnÃ³sticos"
+            message: "Error interno al consultar los diagnósticos"
         });
     }
 }

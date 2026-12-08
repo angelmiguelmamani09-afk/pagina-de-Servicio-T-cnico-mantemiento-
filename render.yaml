@@ -1,0 +1,20 @@
+﻿services:
+  - type: web
+    name: tecnofix
+    runtime: node
+    buildCommand: npm ci && npx prisma generate --schema backend/prisma/schema.prisma
+    startCommand: npm start
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: tecnofix-db

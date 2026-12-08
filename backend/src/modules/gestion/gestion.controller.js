@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'node:crypto';
 import { prisma } from '../../config/database.js';
+import { getSupabaseStorage } from '../../config/supabase.js';
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const ok = (res, data, message = 'Operación realizada correctamente', status = 200) => res.status(status).json({ success: true, message, data });
@@ -34,14 +35,122 @@ export async function linkCustomerAccount(req,res){
 export async function setUserActive(req,res){const {activo}=req.body||{}; if(typeof activo!=='boolean')return fail(res,400,'activo debe ser booleano.'); if(req.params.id===req.user.id&&!activo)return fail(res,400,'No puedes desactivar tu propia cuenta.'); const u=await prisma.usuario.update({where:{id:req.params.id},data:{activo},select:{id:true,nombre:true,email:true,activo:true}}).catch(e=>e.code==='P2025'?null:Promise.reject(e)); return u?ok(res,{usuario:u}):fail(res,404,'Usuario no encontrado.');}
 
 // Catálogo de servicios, categorías y productos.
-export async function listCatalog(_req,res){const [servicios,productos,categorias]=await Promise.all([prisma.servicio.findMany({where:{activo:true},include:{categoria:true},orderBy:{nombre:'asc'}}),prisma.producto.findMany({where:{activo:true},select:{id:true,sku:true,nombre:true,descripcion:true,precioVenta:true,stock:true,stockMinimo:true,categoria:{select:{id:true,nombre:true}}},orderBy:{nombre:'asc'}}),prisma.categoria.findMany({orderBy:{nombre:'asc'}})]);return ok(res,{servicios,productos,categorias});}
+export async function listCatalog(_req,res){const [servicios,productos,categorias]=await Promise.all([prisma.servicio.findMany({where:{activo:true},include:{categoria:true},orderBy:{nombre:'asc'}}),prisma.producto.findMany({where:{activo:true},select:{id:true,sku:true,nombre:true,descripcion:true,imagen:true,precioVenta:true,stock:true,stockMinimo:true,categoria:{select:{id:true,nombre:true}}},orderBy:{nombre:'asc'}}),prisma.categoria.findMany({orderBy:{nombre:'asc'}})]);return ok(res,{servicios,productos,categorias});}
 export async function createCategory(req,res){const nombre=req.body?.nombre?.trim();if(!nombre)return fail(res,400,'El nombre es obligatorio.');try{return ok(res,{categoria:await prisma.categoria.create({data:{nombre}})},'Categoría creada',201)}catch(e){if(e.code==='P2002')return fail(res,409,'La categoría ya existe.');throw e}}
-export async function createService(req,res){const {nombre,descripcion,categoriaId,precio}=req.body||{};const p=Number(precio);if(!nombre?.trim()||!Number.isFinite(p)||p<0)return fail(res,400,'Nombre y precio válido son obligatorios.');const s=await prisma.servicio.create({data:{nombre:nombre.trim(),descripcion:descripcion||null,categoriaId:categoriaId||null,precio:p},include:{categoria:true}});return ok(res,{servicio:s},'Servicio creado',201)}
-export async function createProduct(req,res){const {nombre,sku,descripcion,categoriaId,precioVenta,costo,stockMinimo}=req.body||{};const p=Number(precioVenta),min=Number(stockMinimo??0);if(!nombre?.trim()||!Number.isFinite(p)||p<0||(costo!=null&&(!Number.isFinite(Number(costo))||Number(costo)<0))||!Number.isInteger(min)||min<0)return fail(res,400,'Datos de producto inválidos.');try{const product=await prisma.producto.create({data:{nombre:nombre.trim(),sku:sku||null,descripcion:descripcion||null,categoriaId:categoriaId||null,precioVenta:p,costo:costo==null?null:Number(costo),stockMinimo:min}});return ok(res,{producto:product},'Producto creado',201)}catch(e){if(e.code==='P2002')return fail(res,409,'El SKU ya está registrado.');throw e}}
+export async function createService(req,res){const {nombre,descripcion,categoriaId,precio,imagen}=req.body||{};const p=Number(precio);if(!nombre?.trim()||!Number.isFinite(p)||p<0)return fail(res,400,'Nombre y precio válido son obligatorios.');const s=await prisma.servicio.create({data:{nombre:nombre.trim(),descripcion:descripcion||null,imagen:imagen?.trim()||null,categoriaId:categoriaId||null,precio:p},include:{categoria:true}});return ok(res,{servicio:s},'Servicio creado',201)}
+export async function createProduct(req,res){const {nombre,sku,descripcion,imagen,categoriaId,precioVenta,costo,stockMinimo}=req.body||{};const p=Number(precioVenta),min=Number(stockMinimo??0);if(!nombre?.trim()||!Number.isFinite(p)||p<0||(costo!=null&&(!Number.isFinite(Number(costo))||Number(costo)<0))||!Number.isInteger(min)||min<0)return fail(res,400,'Datos de producto inválidos.');try{const product=await prisma.producto.create({data:{nombre:nombre.trim(),sku:sku||null,descripcion:descripcion||null,imagen:imagen?.trim()||null,categoriaId:categoriaId||null,precioVenta:p,costo:costo==null?null:Number(costo),stockMinimo:min}});return ok(res,{producto:product},'Producto creado',201)}catch(e){if(e.code==='P2002')return fail(res,409,'El SKU ya está registrado.');throw e}}
 export async function listProducts(_req,res){return ok(res,{productos:await prisma.producto.findMany({include:{categoria:true},orderBy:{nombre:'asc'}})})}
+export async function uploadProductImage(req, res) {
+  const body = req.body;
+
+  if (!Buffer.isBuffer(body) || !body.length) {
+    return fail(res, 400, 'Selecciona una imagen JPG, PNG o WEBP.');
+  }
+
+  const mime = String(req.headers['content-type'] || '').toLowerCase();
+
+  const signatures = {
+    'image/jpeg': body.length >= 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff,
+    'image/png': body.length >= 8 && body.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+    'image/webp': body.length >= 12 && body.toString('ascii', 0, 4) === 'RIFF' && body.toString('ascii', 8, 12) === 'WEBP'
+  };
+
+  if (!signatures[mime]) {
+    return fail(res, 415, 'Formato de imagen no v\u00e1lido. Usa JPG, PNG o WEBP.');
+  }
+
+  const storage = getSupabaseStorage();
+
+  if (!storage) {
+    return fail(res, 503, 'La carga de im\u00e1genes no est\u00e1 configurada en el servidor.');
+  }
+
+  const product = await prisma.producto.findUnique({
+    where: { id: req.params.id },
+    select: { id: true }
+  });
+
+  if (!product) {
+    return fail(res, 404, 'Producto no encontrado.');
+  }
+
+  const ext = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp'
+  }[mime];
+
+  const filename = `producto-${randomBytes(16).toString('hex')}.${ext}`;
+  const objectPath = `productos/${product.id}/${filename}`;
+  const bucket = storage.client.storage.from(storage.bucket);
+
+  const { error: uploadError } = await bucket.upload(objectPath, body, {
+    contentType: mime,
+    cacheControl: '3600',
+    upsert: false
+  });
+
+  if (uploadError) {
+    return fail(res, 502, 'No se pudo guardar la imagen en Supabase Storage.');
+  }
+
+  const { data: publicData } = bucket.getPublicUrl(objectPath);
+  const imagen = publicData?.publicUrl;
+
+  if (!imagen) {
+    try {
+      await bucket.remove([objectPath]);
+    } catch {
+      // La limpieza no debe ocultar el error principal.
+    }
+    return fail(res, 502, 'No se pudo obtener la URL p\u00fablica de la imagen.');
+  }
+
+  try {
+    const updated = await prisma.producto.update({
+      where: { id: product.id },
+      data: { imagen },
+      include: { categoria: true }
+    });
+
+    return ok(res, { producto: updated, imagen }, 'Imagen del producto guardada');
+  } catch (error) {
+    try {
+      await bucket.remove([objectPath]);
+    } catch {
+      // La limpieza no debe ocultar el error original de PostgreSQL.
+    }
+    throw error;
+  }
+}
+
+export async function updateProduct(req,res){
+ const b=req.body||{},data={};
+ if(b.nombre!==undefined){if(!b.nombre?.trim())return fail(res,400,'El nombre es obligatorio.');data.nombre=b.nombre.trim()}
+ if(b.sku!==undefined)data.sku=b.sku?.trim()||null;
+ if(b.descripcion!==undefined)data.descripcion=b.descripcion||null;
+ if(b.imagen!==undefined)data.imagen=b.imagen?.trim()||null;
+ if(b.categoriaId!==undefined)data.categoriaId=b.categoriaId||null;
+ if(b.precioVenta!==undefined){const n=Number(b.precioVenta);if(!Number.isFinite(n)||n<0)return fail(res,400,'Precio inválido.');data.precioVenta=n}
+ if(b.costo!==undefined){if(b.costo!==null&&(!Number.isFinite(Number(b.costo))||Number(b.costo)<0))return fail(res,400,'Costo inválido.');data.costo=b.costo===null||b.costo===''?null:Number(b.costo)}
+ if(b.stockMinimo!==undefined){const n=Number(b.stockMinimo);if(!Number.isInteger(n)||n<0)return fail(res,400,'Stock mínimo inválido.');data.stockMinimo=n}
+ if(b.activo!==undefined){if(typeof b.activo!=='boolean')return fail(res,400,'Estado inválido.');data.activo=b.activo}
+ try{const producto=await prisma.producto.update({where:{id:req.params.id},data,include:{categoria:true}});return ok(res,{producto},'Producto actualizado')}catch(e){if(e.code==='P2025')return fail(res,404,'Producto no encontrado.');if(e.code==='P2002')return fail(res,409,'El SKU ya está registrado.');throw e}
+}
+export async function updateService(req,res){
+ const b=req.body||{},data={};
+ if(b.nombre!==undefined){if(!b.nombre?.trim())return fail(res,400,'El nombre es obligatorio.');data.nombre=b.nombre.trim()}
+ if(b.descripcion!==undefined)data.descripcion=b.descripcion||null;
+ if(b.imagen!==undefined)data.imagen=b.imagen?.trim()||null;
+ if(b.categoriaId!==undefined)data.categoriaId=b.categoriaId||null;
+ if(b.precio!==undefined){const n=Number(b.precio);if(!Number.isFinite(n)||n<0)return fail(res,400,'Precio inválido.');data.precio=n}
+ if(b.activo!==undefined){if(typeof b.activo!=='boolean')return fail(res,400,'Estado inválido.');data.activo=b.activo}
+ try{const servicio=await prisma.servicio.update({where:{id:req.params.id},data,include:{categoria:true}});return ok(res,{servicio},'Servicio actualizado')}catch(e){if(e.code==='P2025')return fail(res,404,'Servicio no encontrado.');throw e}
+}
+
 
 // Presupuestos: un presupuesto por orden, aprobación expresa del cliente.
-export async function createBudget(req,res){const {ordenId,subtotal,descuento=0}=req.body||{};const sub=Number(subtotal),disc=Number(descuento);if(!ordenId||!Number.isFinite(sub)||!Number.isFinite(disc)||sub<0||disc<0||disc>sub)return fail(res,400,'Importes de presupuesto inválidos.');const result=await prisma.$transaction(async tx=>{const order=await tx.ordenTrabajo.findUnique({where:{id:ordenId},include:{presupuesto:true}});if(!order)return {error:[404,'Orden no encontrada.']};if(order.presupuesto&&!['RECHAZADO','VENCIDO'].includes(order.presupuesto.estado))return {error:[409,'La orden ya tiene un presupuesto activo o aprobado.']};if(!['EN_DIAGNOSTICO','PRESUPUESTO_PENDIENTE'].includes(order.estado))return {error:[409,'La orden no está en una etapa válida para presupuestar.']};const budget=order.presupuesto?await tx.presupuesto.update({where:{id:order.presupuesto.id},data:{subtotal:money(sub),descuento:money(disc),total:money(sub-disc),estado:'ENVIADO',aprobadoEn:null}}):await tx.presupuesto.create({data:{ordenId,subtotal:money(sub),descuento:money(disc),total:money(sub-disc),estado:'ENVIADO'}});if(order.estado!=='PRESUPUESTO_PENDIENTE'){await tx.ordenTrabajo.update({where:{id:ordenId},data:{estado:'PRESUPUESTO_PENDIENTE'}});await tx.historialEstado.create({data:{ordenId,usuarioId:req.user.id,estadoAnterior:order.estado,estadoNuevo:'PRESUPUESTO_PENDIENTE',observacion:'Presupuesto elaborado y enviado al cliente'}});}if (order.clienteId) { const customer = await tx.cliente.findUnique({where:{id:order.clienteId},select:{usuarioId:true}}); if (customer?.usuarioId) await tx.notificacion.create({data:{usuarioId:customer.usuarioId,titulo:'Presupuesto disponible',mensaje:`Se generó un presupuesto para la orden ${order.codigo}.`}}); }return {presupuesto:budget};},{isolationLevel:'Serializable'});if(result.error)return fail(res,...result.error);return ok(res,result,'Presupuesto enviado al cliente',201)}
+export async function createBudget(req,res){const {ordenId,subtotal,descuento=0}=req.body||{};const sub=Number(subtotal),disc=Number(descuento);if(!ordenId||!Number.isFinite(sub)||!Number.isFinite(disc)||sub<0||disc<0||disc>sub)return fail(res,400,'Importes de presupuesto inválidos.');const result=await prisma.$transaction(async tx=>{const order=await tx.ordenTrabajo.findUnique({where:{id:ordenId},include:{presupuesto:true}});if(!order)return {error:[404,'Orden no encontrada.']};if(order.presupuesto&&!['RECHAZADO','VENCIDO'].includes(order.presupuesto.estado))return {error:[409,'La orden ya tiene un presupuesto activo o aprobado.']};if(!['EN_DIAGNOSTICO','PRESUPUESTO_PENDIENTE'].includes(order.estado))return {error:[409,'La orden no está en una etapa válida para presupuestar.']};const diagnostico=await tx.diagnostico.findFirst({where:{ordenId:order.id},orderBy:{creadoEn:'desc'}});if(!diagnostico)return {error:[409,'Primero el técnico debe registrar el diagnóstico y su costo sugerido.']};const budget=order.presupuesto?await tx.presupuesto.update({where:{id:order.presupuesto.id},data:{subtotal:money(sub),descuento:money(disc),total:money(sub-disc),estado:'ENVIADO',aprobadoEn:null}}):await tx.presupuesto.create({data:{ordenId,subtotal:money(sub),descuento:money(disc),total:money(sub-disc),estado:'ENVIADO'}});if(order.estado!=='PRESUPUESTO_PENDIENTE'){await tx.ordenTrabajo.update({where:{id:ordenId},data:{estado:'PRESUPUESTO_PENDIENTE'}});await tx.historialEstado.create({data:{ordenId,usuarioId:req.user.id,estadoAnterior:order.estado,estadoNuevo:'PRESUPUESTO_PENDIENTE',observacion:'Presupuesto elaborado y enviado al cliente'}});}if (order.clienteId) { const customer = await tx.cliente.findUnique({where:{id:order.clienteId},select:{usuarioId:true}}); if (customer?.usuarioId) await tx.notificacion.create({data:{usuarioId:customer.usuarioId,titulo:'Presupuesto disponible',mensaje:`Se generó un presupuesto para la orden ${order.codigo}.`}}); }return {presupuesto:budget};},{isolationLevel:'Serializable'});if(result.error)return fail(res,...result.error);return ok(res,result,'Presupuesto enviado al cliente',201)}
 export async function decideBudget(req,res){const {decision}=req.body||{};if(!['APROBADO','RECHAZADO'].includes(decision))return fail(res,400,'La decisión debe ser APROBADO o RECHAZADO.');const b=await prisma.presupuesto.findUnique({where:{ordenId:req.params.ordenId},include:{orden:{include:{cliente:true,pagos:true}}}});if(!b)return fail(res,404,'Presupuesto no encontrado.');if(req.user.rol.nombre==='CLIENTE'&&b.orden.cliente.usuarioId!==req.user.id)return fail(res,403,'No tienes acceso a este presupuesto.');if(b.estado!=='ENVIADO')return fail(res,409,'El presupuesto ya fue resuelto o no está enviado.');if(decision==='RECHAZADO'&&b.orden.pagos.length>0)return fail(res,409,'No se puede rechazar un presupuesto con pagos registrados.');const updated=await prisma.$transaction(async tx=>{const p=await tx.presupuesto.update({where:{id:b.id},data:{estado:decision,aprobadoEn:decision==='APROBADO'?new Date():null}});await tx.ordenTrabajo.update({where:{id:b.ordenId},data:{estado:decision==='APROBADO'?'PRESUPUESTO_APROBADO':'EN_DIAGNOSTICO'}});await tx.historialEstado.create({data:{ordenId:b.ordenId,usuarioId:req.user.id,estadoAnterior:'PRESUPUESTO_PENDIENTE',estadoNuevo:decision==='APROBADO'?'PRESUPUESTO_APROBADO':'EN_DIAGNOSTICO',observacion:`Presupuesto ${decision.toLowerCase()}`}});return p});return ok(res,{presupuesto:updated})}
 
 // Pagos parciales y saldo calculado a partir del presupuesto aprobado.

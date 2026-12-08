@@ -39,10 +39,11 @@ $(function () {
   }
 
   document.addEventListener("preferencias:cambio", actualizar);
+  document.addEventListener("catalogo:cargado", actualizar);
   $("#fecha").attr("min", hoyLocal());
 
-  // Ejecución inicial
-  actualizar();
+  // El catálogo llega desde PostgreSQL de forma asíncrona.
+  if (typeof catalogoCargado !== "undefined" && catalogoCargado) actualizar();
 
   // ── 3. BÚSQUEDA REACTIVA EN TIEMPO REAL CON .on("input") ──────────────────
   $buscador.on("input", function () {

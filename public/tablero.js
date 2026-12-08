@@ -70,7 +70,8 @@ function moverFicha(origen, indice, destino) {
 function cambiarCantidad(indice, delta) {
   const ficha = tablero.pedido[indice];
   if (!ficha) return;
-  const max = Math.max(1, buscarProducto(ficha.nombre).stock);
+  const producto = buscarProducto(ficha.nombre);
+  const max = producto.tipo === "servicio" ? 99 : Math.max(1, producto.stock);
   ficha.cantidad = Math.min(max, Math.max(1, ficha.cantidad + delta));
   guardarTablero();
   renderTablero();
@@ -283,7 +284,7 @@ function ajustarCanvas() {
 function dibujarGrafico(progreso = 1) {
   const { w, h } = ajustarCanvas();
   const totales = CATEGORIAS.map((cat) =>
-    tablero.pedido.filter((f) => buscarProducto(f.nombre).categoria === cat).reduce((s, f) => s + subtotal(f), 0));
+    tablero.pedido.filter((f) => buscarProducto(f.nombre)?.categoria === cat).reduce((s, f) => s + subtotal(f), 0));
   const maximo = Math.max(...totales, 1);
   ctx.clearRect(0, 0, w, h);
 
@@ -337,3 +338,10 @@ window.addEventListener("resize", () => dibujarGrafico());
 document.addEventListener("preferencias:cambio", () => dibujarGrafico());
 
 renderTablero();
+
+// Cuando el servidor entrega el catálogo, reconstruye las opciones disponibles
+// y conserva los elementos que el visitante ya había agregado a su pedido.
+document.addEventListener("catalogo:cargado", () => {
+  tablero = cargarTablero();
+  renderTablero();
+});
