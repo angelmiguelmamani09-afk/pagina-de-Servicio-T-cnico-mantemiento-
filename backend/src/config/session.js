@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+﻿import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -7,14 +7,14 @@ import { env } from "./env.js";
 
 const { Pool } = pg;
 
-// Load the Supabase root certificate.
+// Certificado raíz de Supabase.
 const caPath = fileURLToPath(
   new URL("../../prisma/prod-ca-2021.crt", import.meta.url)
 );
 
 const ca = readFileSync(caPath, "utf8");
 
-// Remove Prisma-specific SSL parameters before using node-postgres.
+// Preparar conexión PostgreSQL para las sesiones.
 const sessionDatabaseUrl = new URL(env.databaseUrl);
 
 for (const parameter of [
@@ -29,9 +29,12 @@ for (const parameter of [
   sessionDatabaseUrl.searchParams.delete(parameter);
 }
 
-// Secure PostgreSQL connection for session storage.
+// Pool limitado para no agotar las conexiones de Supabase.
 export const sessionPool = new Pool({
   connectionString: sessionDatabaseUrl.toString(),
+  max: 2,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
   ssl: {
     ca,
     rejectUnauthorized: true
@@ -42,7 +45,7 @@ sessionPool.on("error", (error) => {
   console.error("Session pool error:", error);
 });
 
-// PostgreSQL adapter for express-session.
+// Almacenamiento PostgreSQL de sesiones.
 const PgSession = connectPgSimple(session);
 
 const sessionStore = new PgSession({
@@ -51,7 +54,7 @@ const sessionStore = new PgSession({
   createTableIfMissing: true
 });
 
-// TecnoFix session configuration.
+// Middleware de autenticación y sesiones.
 export const sessionMiddleware = session({
   name: "tecnofix.sid",
   secret: env.sessionSecret,

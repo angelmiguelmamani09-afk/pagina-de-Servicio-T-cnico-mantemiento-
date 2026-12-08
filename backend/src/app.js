@@ -106,8 +106,12 @@ app.use((_req, res) => {
 });
 
 // Manejo centralizado de errores.
-app.use((err, _req, res, _next) => {
+app.use((err, _req, res, next) => {
   console.error("Error interno:", err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
 
   res.status(err.status || 500).json({
     success: false,
